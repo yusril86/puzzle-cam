@@ -255,7 +255,7 @@ window.addEventListener("resize", fitCanvasToWindow);
 
 async function initWebcam() {
 
-  if (!navigator.mediaDevices ? .getUserMedia) {
+ if (!navigator.mediaDevices?.getUserMedia) {
     throw new Error("Este navegador no soporta getUserMedia.");
   }
   const stream = await navigator.mediaDevices.getUserMedia({
