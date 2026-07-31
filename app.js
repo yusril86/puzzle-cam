@@ -1183,7 +1183,7 @@ function processResults(result) {
       const label = i === 0 ? "A" : "B";
       labelsPresent.add(label);
       const pinching = isPinching(lm);
-      const indexPx = toPixel(mirr orLandmarkX(lm[LM.INDEX_TIP]));
+      const indexPx = toPixel(mirrorLandmarkX(lm[LM.INDEX_TIP]));
       handleDragForHand(label, pinching, indexPx);
     });
 
