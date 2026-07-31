@@ -30,17 +30,34 @@ const PHOTOBOOTH_BRIGHTNESS_BETA = 10;
 const PHOTOBOOTH_NOISE_STD = 15;
 
 const HAND_CONNECTIONS = [
-  [0, 1], [1, 2], [2, 3], [3, 4],
-  [0, 5], [5, 6], [6, 7], [7, 8],
-  [5, 9], [9, 10], [10, 11], [11, 12],
-  [9, 13], [13, 14], [14, 15], [15, 16],
-  [13, 17], [17, 18], [18, 19], [19, 20],
+  [0, 1],
+  [1, 2],
+  [2, 3],
+  [3, 4],
+  [0, 5],
+  [5, 6],
+  [6, 7],
+  [7, 8],
+  [5, 9],
+  [9, 10],
+  [10, 11],
+  [11, 12],
+  [9, 13],
+  [13, 14],
+  [14, 15],
+  [15, 16],
+  [13, 17],
+  [17, 18],
+  [18, 19],
+  [19, 20],
   [0, 17],
 ];
 
 const videoEl = document.getElementById("webcam");
 const canvas = document.getElementById("sceneCanvas");
-const ctx = canvas.getContext("2d", { willReadFrequently: true });
+const ctx = canvas.getContext("2d", {
+  willReadFrequently: true
+});
 
 const statusDot = document.getElementById("statusDot");
 const statusText = document.getElementById("statusText");
@@ -84,7 +101,10 @@ const galleryEntries = [];
 function addToGallery(snapshotCanvas) {
   if (galleryEntries.length >= STRIP_MAX_PHOTOS) return;
 
-  galleryEntries.push({ canvas: snapshotCanvas, time: Date.now() });
+  galleryEntries.push({
+    canvas: snapshotCanvas,
+    time: Date.now()
+  });
   renderGalleryThumb(snapshotCanvas, galleryEntries.length);
   galleryCount.textContent = `${galleryEntries.length} / ${STRIP_MAX_PHOTOS}`;
   if (galleryEmpty) galleryEmpty.style.display = "none";
@@ -234,11 +254,20 @@ function fitCanvasToWindow() {
 window.addEventListener("resize", fitCanvasToWindow);
 
 async function initWebcam() {
-  if (!navigator.mediaDevices?.getUserMedia) {
+
+  if (!navigator.mediaDevices ? .getUserMedia) {
     throw new Error("Este navegador no soporta getUserMedia.");
   }
   const stream = await navigator.mediaDevices.getUserMedia({
-    video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
+    video: {
+      width: {
+        ideal: 1280
+      },
+      height: {
+        ideal: 720
+      },
+      facingMode: "user"
+    },
     audio: false,
   });
   videoEl.srcObject = stream;
@@ -271,7 +300,7 @@ async function initHandLandmarker() {
         "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
       ),
       LOAD_TIMEOUT_MS,
-      "Tiempo de espera agotado cargando el runtime de MediaPipe (WASM). Revisa tu conexión a internet o si cdn.jsdelivr.net está bloqueado."
+      "Timed out loading MediaPipe (WASM) runtime. Check your internet connection or if cdn.jsdelivr.net is blocked."
     );
   } catch (err) {
     throw err;
@@ -281,8 +310,7 @@ async function initHandLandmarker() {
     const handLandmarker = await withTimeout(
       HandLandmarker.createFromOptions(vision, {
         baseOptions: {
-          modelAssetPath:
-            "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+          modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
           delegate: "GPU",
         },
         runningMode: "video",
@@ -292,19 +320,18 @@ async function initHandLandmarker() {
         minTrackingConfidence: 0.6,
       }),
       LOAD_TIMEOUT_MS,
-      "Tiempo de espera agotado descargando el modelo HandLandmarker (~10MB) con GPU."
+      "Timed out downloading HandLandmarker model (~10MB) using GPU."
     );
     return handLandmarker;
   } catch (gpuErr) {
-    console.warn("[PuzzleCam] Falló con delegate GPU, reintentando con CPU…", gpuErr);
+    console.warn("[Puzzle Cam] Failed GPU, retrying with CPU…", gpuErr);
   }
 
   try {
     const handLandmarker = await withTimeout(
       HandLandmarker.createFromOptions(vision, {
         baseOptions: {
-          modelAssetPath:
-            "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+          modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
           delegate: "CPU",
         },
         runningMode: "video",
@@ -314,7 +341,7 @@ async function initHandLandmarker() {
         minTrackingConfidence: 0.6,
       }),
       LOAD_TIMEOUT_MS,
-      "Tiempo de espera agotado descargando el modelo HandLandmarker (~10MB) incluso con CPU. Revisa tu conexión o si storage.googleapis.com está bloqueado en tu red."
+      "Timed out downloading HandLandmarker model (~10MB) using CPU. Check your internet connection or if storage.googleapis.com is blocked in your network."
     );
     return handLandmarker;
   } catch (cpuErr) {
@@ -348,11 +375,17 @@ function isFist(landmarks) {
 }
 
 function toPixel(landmarkNorm) {
-  return { x: landmarkNorm.x * canvas.width, y: landmarkNorm.y * canvas.height };
+  return {
+    x: landmarkNorm.x * canvas.width,
+    y: landmarkNorm.y * canvas.height
+  };
 }
 
 function mirrorLandmarkX(landmark) {
-  return { x: 1 - landmark.x, y: landmark.y };
+  return {
+    x: 1 - landmark.x,
+    y: landmark.y
+  };
 }
 
 function computeHandFrame(indexTipA, indexTipB) {
@@ -369,13 +402,24 @@ function computeHandFrame(indexTipA, indexTipB) {
   const width = Math.min(canvas.width, maxX) - x;
   const height = Math.min(canvas.height, maxY) - y;
 
-  return { x, y, width, height };
+  return {
+    x,
+    y,
+    width,
+    height
+  };
 }
 
-const freezeGate = { holding: false, since: 0 };
+const freezeGate = {
+  holding: false,
+  since: 0
+};
 
 const FRAME_GRACE_MS = 450;
-const lastSeenFrame = { box: null, at: 0 };
+const lastSeenFrame = {
+  box: null,
+  at: 0
+};
 
 const countdown = {
   active: false,
@@ -383,7 +427,9 @@ const countdown = {
 };
 
 function startCountdown(frameBox) {
-  puzzle.boardBox = { ...frameBox };
+  puzzle.boardBox = {
+    ...frameBox
+  };
   appState = "countdown";
   countdown.active = true;
   countdown.startedAt = performance.now();
@@ -419,7 +465,7 @@ function drawCountdownOverlay(box) {
   ctx.fillText(String(n), cx, cy);
   ctx.restore();
 
-  statusText.textContent = `capturando en ${n}…`;
+  statusText.textContent = `capturing in ${n}…`;
 }
 
 function gaussianNoise(std) {
@@ -495,10 +541,13 @@ function finishCountdownAndCapture(box) {
       pieceCanvas.getContext("2d").drawImage(cropCanvas, sx, sy, w, h, 0, 0, w, h);
 
       pieces.push({
-        row, col,
+        row,
+        col,
         canvas: pieceCanvas,
-        w, h,
-        x: 0, y: 0,
+        w,
+        h,
+        x: 0,
+        y: 0,
         placed: false,
         dragging: false,
       });
@@ -508,7 +557,10 @@ function finishCountdownAndCapture(box) {
   const slots = [];
   for (let row = 0; row < GRID; row++) {
     for (let col = 0; col < GRID; col++) {
-      slots.push({ x: box.x + col * tileW, y: box.y + row * tileH });
+      slots.push({
+        x: box.x + col * tileW,
+        y: box.y + row * tileH
+      });
     }
   }
   shuffle(slots);
@@ -596,7 +648,10 @@ function displaceCellOccupant(piece, targetRow, targetCol, box, tileW, tileH) {
         const cy = p.y + p.h / 2;
         return cx >= cx0 && cx < cx0 + tileW && cy >= cy0 && cy < cy0 + tileH;
       });
-      if (!taken) freeCells.push({ row, col });
+      if (!taken) freeCells.push({
+        row,
+        col
+      });
     }
   }
 
@@ -604,7 +659,10 @@ function displaceCellOccupant(piece, targetRow, targetCol, box, tileW, tileH) {
   if (freeCells.length > 0) {
     targetSlot = freeCells[Math.floor(Math.random() * freeCells.length)];
   } else {
-    targetSlot = { row: occupant.row, col: occupant.col };
+    targetSlot = {
+      row: occupant.row,
+      col: occupant.col
+    };
   }
 
   const jitterX = (Math.random() - 0.5) * tileW * 0.5;
@@ -1008,7 +1066,10 @@ function processResults(result) {
     freezeGate.holding = false;
 
     if (drag.activeHand && drag.piece) {
-      handleDragForHand(drag.activeHand, false, { x: drag.piece.x, y: drag.piece.y });
+      handleDragForHand(drag.activeHand, false, {
+        x: drag.piece.x,
+        y: drag.piece.y
+      });
     }
 
     if (appState === "tracking") {
@@ -1017,9 +1078,9 @@ function processResults(result) {
         applyBWInsideBox(lastSeenFrame.box);
         drawLiveFrameOverlay(lastSeenFrame.box);
       }
-      statusText.textContent = isStripFull()
-        ? "tira completa — descarga o reinicia"
-        : "buscando manos…";
+      statusText.textContent = isStripFull() ?
+        "tira completa — descarga o reinicia" :
+        "buscando manos…";
       return;
     }
 
@@ -1032,9 +1093,9 @@ function processResults(result) {
       puzzle.solved = reconcilePlacedState(puzzle.boardBox, puzzle.tileW, puzzle.tileH);
       updateProgressBadge();
       drawBoardAndPieces();
-      statusText.textContent = puzzle.solved
-        ? "¡rompecabezas completo! cierra el puño para guardarlo"
-        : "arma el rompecabezas con pinch";
+      statusText.textContent = puzzle.solved ?
+        "¡rompecabezas completo! cierra el puño para guardarlo" :
+        "arma el rompecabezas con pinch";
       return;
     }
 
@@ -1121,7 +1182,10 @@ function processResults(result) {
     });
 
     if (drag.activeHand && !labelsPresent.has(drag.activeHand) && drag.piece) {
-      handleDragForHand(drag.activeHand, false, { x: drag.piece.x, y: drag.piece.y });
+      handleDragForHand(drag.activeHand, false, {
+        x: drag.piece.x,
+        y: drag.piece.y
+      });
     }
 
     if (!drag.piece) {
@@ -1132,11 +1196,11 @@ function processResults(result) {
     drawBoardAndPieces();
     drawHandSkeletonsOverBoard(handsLandmarks, puzzle.boardBox);
 
-    statusText.textContent = puzzle.solved
-      ? (fistHoldCounter > 0
-          ? `guardando… sostén el puño (${fistHoldCounter}/${FIST_HOLD_FRAMES})`
-          : "¡rompecabezas completo! cierra el puño para guardarlo")
-      : "arma el rompecabezas con pinch";
+    statusText.textContent = puzzle.solved ?
+      (fistHoldCounter > 0 ?
+        `guardando… sostén el puño (${fistHoldCounter}/${FIST_HOLD_FRAMES})` :
+        "¡rompecabezas completo! cierra el puño para guardarlo") :
+      "arma el rompecabezas con pinch";
   }
 }
 
